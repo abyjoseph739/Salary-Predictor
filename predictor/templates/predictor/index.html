@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Salary Predictor | ML Prediction System</title>
+    <meta name="description"
+        content="Predict salary based on years of experience using a Simple Linear Regression machine learning model." />
+
+    <!--
+    ================================================================
+    INLINE STYLES ONLY – no external CSS, no Bootstrap CDN
+    ================================================================
+    All visual styling lives in this <style> block or in individual
+    style="" attributes on elements that need dynamic or one-off
+    overrides.
+  -->
+    <style>
+        /* ── Global Reset & Base ───────────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #e2e8f0;
+        }
+
+        /* ── Navigation Bar ─────────────────────────────────────────── */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2.5rem;
+            height: 64px;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+        }
+
+        .nav-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #6c63ff, #a78bfa);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .nav-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #a78bfa;
+        }
+
+        .nav-badge {
+            background: linear-gradient(90deg, #6c63ff, #a78bfa);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+        }
+
+        /* ── Main Content Area ──────────────────────────────────────── */
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1.5rem;
+        }
+
+        /* ── Outer wrapper (two-column on wide screens) ─────────────── */
+        .page-wrapper {
+            width: 100%;
+            max-width: 960px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 700px) {
+            .page-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ── Info Panel (left) ──────────────────────────────────────── */
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.4rem;
+        }
+
+        .info-panel h1 {
+            font-size: 2.1rem;
+            font-weight: 800;
+            line-height: 1.2;
+            color: #fff;
+        }
+
+        .info-panel h1 span {
+            background: linear-gradient(90deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            /* standard property for compatibility */
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            /* fallback for non-webkit browsers     */
+        }
+
+        .info-panel p {
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.9rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #a78bfa;
+        }
+
+        /* ── Prediction Card (right) ────────────────────────────────── */
+        .card {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            box-shadow:
+                0 20px 60px rgba(0, 0, 0, 0.4),
+                0 1px 0 rgba(255, 255, 255, 0.1) inset;
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .card-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #6c63ff, #a78bfa);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin: 0 auto 1rem;
+            box-shadow: 0 8px 24px rgba(108, 99, 255, 0.4);
+        }
+
+        .card-header h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.3rem;
+        }
+
+        .card-header p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* ── Form Elements ──────────────────────────────────────────── */
+        .form-group {
+            margin-bottom: 1.4rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.5rem;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 0.85rem 1.1rem;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: #a78bfa;
+            background: rgba(167, 139, 250, 0.08);
+            box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.15);
+        }
+
+        input[type="number"]::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .input-hint {
+            font-size: 0.76rem;
+            color: rgba(255, 255, 255, 0.35);
+            margin-top: 0.4rem;
+        }
+
+        /* ── Predict Button ─────────────────────────────────────────── */
+        .btn-predict {
+            display: block;
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, #6c63ff 0%, #a78bfa 100%);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            letter-spacing: 0.03em;
+            transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
+            box-shadow: 0 6px 24px rgba(108, 99, 255, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-predict::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0);
+            transition: background 0.2s;
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(108, 99, 255, 0.6);
+            filter: brightness(1.08);
+        }
+
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+
+        /* ── Result Box ─────────────────────────────────────────────── */
+        .result-box {
+            margin-top: 1.6rem;
+            padding: 1.4rem 1.2rem;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.15), rgba(167, 139, 250, 0.1));
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            text-align: center;
+            animation: fadeSlideUp 0.4s ease forwards;
+        }
+
+        .result-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #a78bfa;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        .result-salary {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1;
+        }
+
+        .result-salary span {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.5);
+            margin-left: 0.3rem;
+        }
+
+        .result-sub {
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.45);
+            margin-top: 0.5rem;
+        }
+
+        /* ── Error Box ──────────────────────────────────────────────── */
+        .error-box {
+            margin-top: 1.6rem;
+            padding: 1rem 1.2rem;
+            border-radius: 12px;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            display: flex;
+            align-items: flex-start;
+            gap: 0.7rem;
+            animation: fadeSlideUp 0.35s ease forwards;
+        }
+
+        .error-icon {
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .error-text {
+            font-size: 0.88rem;
+            color: #fca5a5;
+            line-height: 1.5;
+        }
+
+        /* ── Divider ────────────────────────────────────────────────── */
+        .divider {
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            margin: 1.5rem 0;
+        }
+
+        /* ── Animations ─────────────────────────────────────────────── */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── Footer ─────────────────────────────────────────────────── */
+        footer {
+            text-align: center;
+            padding: 1.4rem 2rem;
+            background: rgba(0, 0, 0, 0.25);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        footer strong {
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        footer a {
+            color: #a78bfa;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ============================================================
+       NAVIGATION BAR
+       ============================================================ -->
+    <nav>
+        <a href="/" class="nav-brand">
+            <div class="nav-icon">📈</div>
+            <span class="nav-title">SalaryPredictor</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#model-info">Model</a></li>
+        </ul>
+
+        <span class="nav-badge">ML Powered</span>
+    </nav>
+
+    <!-- ============================================================
+       MAIN CONTENT
+       ============================================================ -->
+    <main id="about">
+        <div class="page-wrapper">
+
+            <!-- ── Left: Info Panel ─── -->
+            <div class="info-panel">
+                <div>
+                    <h1>Predict Your <span>Salary</span> with AI</h1>
+                </div>
+                <p>
+                    Enter your years of professional experience and our
+                    <strong style="color:#a78bfa;">Simple Linear Regression</strong> model
+                    — trained on real salary data — will instantly estimate your expected
+                    annual salary.
+                </p>
+
+                <div class="stat-grid" id="model-info">
+                    <div class="stat-card">
+                        <div class="stat-label">Algorithm</div>
+                        <div class="stat-value">Linear Regression</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Dataset Size</div>
+                        <div class="stat-value">28 Samples</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Input Feature</div>
+                        <div class="stat-value">Years Exp.</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Output</div>
+                        <div class="stat-value">Salary (USD)</div>
+                    </div>
+                </div>
+
+                <p style="font-size:0.8rem; color:rgba(255,255,255,0.3);">
+                    ⚠️ Results are estimations based on training data and should
+                    not be used as financial advice.
+                </p>
+            </div>
+
+            <!-- ── Right: Prediction Card ─── -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🤖</div>
+                    <h2>Salary Prediction</h2>
+                    <p>Powered by Scikit-learn · Django Backend</p>
+                </div>
+
+                <!-- Prediction Form -->
+                <form method="POST" action="{% url 'predictor:index' %}" id="slr-form" onsubmit="return validateForm()"
+                    novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="years_experience">Years of Experience</label>
+                        <input type="number" id="years_experience" name="years_experience" placeholder="e.g.  5.5"
+                            step="0.1" min="0" max="50" value="{{ years|default:'' }}" autocomplete="off" />
+                        <p class="input-hint">Enter a value between 0 and 50 (decimals allowed)</p>
+                    </div>
+
+                    <button type="submit" class="btn-predict" id="predict-btn">
+                        ⚡ Predict Salary
+                    </button>
+                </form>
+
+                <!-- Result Box (shown only when prediction is available) -->
+                {% if prediction %}
+                <div class="result-box" id="result-box">
+                    <div class="result-label">📊 Predicted Annual Salary</div>
+                    <div class="result-salary">
+                        ${{ prediction }}<span>USD</span>
+                    </div>
+                    <div class="result-sub">
+                        For <strong style="color:rgba(255,255,255,0.7);">{{ years }} years</strong>
+                        of experience · Simple Linear Regression
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Error Box (shown only when there is an error) -->
+                {% if error %}
+                <div class="error-box" id="error-box" role="alert">
+                    <span class="error-icon">⚠️</span>
+                    <span class="error-text">{{ error }}</span>
+                </div>
+                {% endif %}
+
+                <hr class="divider" />
+
+                
+            </div><!-- /.card -->
+
+        </div><!-- /.page-wrapper -->
+    </main>
+
+    <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+    
+
+    <!-- ============================================================
+       INLINE JAVASCRIPT – Client-side form validation
+       ============================================================ -->
+    <script>
+        /**
+         * validateForm()
+         * Called before the form is submitted. Shows a client-side
+         * error if the input is empty or out of range, which avoids
+         * an unnecessary round-trip to the server.
+         */
+        function validateForm() {
+            const input = document.getElementById('years_experience');
+            const value = input.value.trim();
+
+            // Remove any existing inline validation message
+            const existing = document.getElementById('inline-error');
+            if (existing) existing.remove();
+
+            if (value === '') {
+                showInlineError(input, 'This field is required. Please enter years of experience.');
+                return false;   // prevent form submission
+            }
+
+            const num = parseFloat(value);
+
+            if (isNaN(num)) {
+                showInlineError(input, 'Please enter a valid numeric value.');
+                return false;
+            }
+
+            if (num < 0) {
+                showInlineError(input, 'Years of experience cannot be negative.');
+                return false;
+            }
+
+            if (num > 50) {
+                showInlineError(input, 'Please enter a realistic value (0 – 50 years).');
+                return false;
+            }
+
+            // Animate button while form submits
+            const btn = document.getElementById('predict-btn');
+            btn.textContent = '⏳ Predicting…';
+            btn.style.opacity = '0.75';
+            btn.disabled = true;
+
+            return true;   // allow submission
+        }
+
+        /** Creates a small red error message directly below the input. */
+        function showInlineError(inputEl, message) {
+            const err = document.createElement('p');
+            err.id = 'inline-error';
+            err.textContent = message;
+            err.style.cssText = `
+        font-size: 0.8rem;
+        color: #fca5a5;
+        margin-top: 0.35rem;
+      `;
+            inputEl.parentNode.insertBefore(err, inputEl.nextSibling);
+            inputEl.focus();
+        }
+    </script>
+
+</body>
+
+</html>
